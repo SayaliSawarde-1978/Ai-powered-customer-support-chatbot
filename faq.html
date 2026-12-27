@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FAQs | SupportAI</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f8fafc;
+            color: #1e293b;
+        }
+
+        /* Navbar */
+
+        nav {
+            background: white;
+            padding: 18px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: bold;
+            color: #2563eb;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #475569;
+            margin-left: 22px;
+            font-size: 14px;
+        }
+
+        nav a:hover {
+            color: #2563eb;
+        }
+
+        /* Hero */
+
+        .hero {
+            background: linear-gradient(120deg, #1d4ed8, #60a5fa);
+            color: white;
+            text-align: center;
+            padding: 65px 20px;
+        }
+
+        .hero h1 {
+            font-size: 36px;
+            margin-bottom: 15px;
+        }
+
+        .hero p {
+            color: #eff6ff;
+            margin-bottom: 28px;
+        }
+
+        .search-box {
+            max-width: 600px;
+            margin: auto;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 9px;
+            outline: none;
+            font-size: 15px;
+        }
+
+        .search-box input:focus {
+            box-shadow: 0 0 0 3px #bfdbfe;
+        }
+
+        /* Main */
+
+        .container {
+            max-width: 1050px;
+            margin: 45px auto;
+            padding: 0 20px;
+        }
+
+        .section-title {
+            font-size: 25px;
+            margin-bottom: 25px;
+        }
+
+        /* Categories */
+
+        .categories {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 35px;
+        }
+
+        .category-btn {
+            padding: 11px 19px;
+            background: white;
+            border: 1px solid #cbd5e1;
+            border-radius: 25px;
+            color: #475569;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .category-btn:hover,
+        .category-btn.active {
+            background: #2563eb;
+            color: white;
+            border-color: #2563eb;
+        }
+
+        /* FAQ Cards */
+
+        .faq-item {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            margin-bottom: 13px;
+            overflow: hidden;
+        }
+
+        .faq-question {
+            width: 100%;
+            padding: 19px;
+            border: none;
+            background: white;
+            text-align: left;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            color: #1e293b;
+        }
+
+        .faq-question:hover {
+            color: #2563eb;
+        }
+
+        .faq-question:focus-visible {
+            outline: 2px solid #2563eb;
+            outline-offset: -3px;
+        }
+
+        .arrow {
+            color: #2563eb;
+            transition: transform 0.3s;
+            flex-shrink: 0;
+        }
+
+        .faq-answer {
+            display: none;
+            padding: 0 19px 20px;
+            color: #64748b;
+            line-height: 1.7;
+            font-size: 14px;
+        }
+
+        .faq-item.open .faq-answer {
+            display: block;
+        }
+
+        .faq-item.open .arrow {
+            transform: rotate(180deg);
+        }
+
+        .no-results {
+            display: none;
+            text-align: center;
+            background: white;
+            padding: 35px;
+            border-radius: 10px;
+            color: #64748b;
+        }
+
+        /* Contact Section */
+
+        .contact {
+            margin-top: 50px;
+            padding: 40px 20px;
+            background: #dbeafe;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .contact h2 {
+            margin-bottom: 12px;
+        }
+
+        .contact p {
+            color: #475569;
+            margin-bottom: 20px;
+        }
+
+        .chat-btn {
+            display: inline-block;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            padding: 13px 25px;
+            border-radius: 8px;
+        }
+
+        .chat-btn:hover {
+            background: #1d4ed8;
+        }
+
+        /* Footer */
+
+        footer {
+            background: #0f172a;
+            color: #cbd5e1;
+            text-align: center;
+            padding: 25px;
+            margin-top: 50px;
+            font-size: 13px;
+        }
+
+        footer p + p {
+            margin-top: 8px;
+        }
+
+        /* Responsive */
+
+        @media(max-width: 600px) {
+
+            nav {
+                padding: 16px 5%;
+                flex-wrap: wrap;
+                gap: 15px;
+            }
+
+            nav a {
+                margin-left: 8px;
+                font-size: 12px;
+            }
+
+            .logo {
+                font-size: 21px;
+            }
+
+            .hero h1 {
+                font-size: 28px;
+            }
+
+            .categories {
+                gap: 8px;
+            }
+
+            .category-btn {
+                padding: 9px 13px;
+                font-size: 13px;
+            }
+
+            .section-title {
+                font-size: 21px;
+            }
+
+            .faq-question {
+                font-size: 14px;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- Navigation -->
+
+    <nav>
+
+        <div class="logo">SupportAI</div>
+
+        <div>
+            <a href="index.html">Home</a>
+            <a href="chat.html">Chat</a>
+            <a href="chat-history.html">History</a>
+        </div>
+
+    </nav>
+
+
+    <!-- Hero Section -->
+
+    <section class="hero">
+
+        <h1>Frequently Asked Questions</h1>
+
+        <p>
+            Find quick answers to your questions.
+            We're here to help!
+        </p>
+
+        <div class="search-box">
+
+            <input
+                type="search"
+                id="searchInput"
+                placeholder="Search for a question..."
+                aria-label="Search frequently asked questions"
+            >
+
+        </div>
+
+    </section>
+
+
+    <!-- FAQ Content -->
+
+    <main class="container">
+
+        <h2 class="section-title">Browse by Category</h2>
+
+        <!-- Categories -->
+
+        <div class="categories" aria-label="FAQ categories">
+
+            <button class="category-btn active"
+                type="button"
+                data-category="all"
+                aria-pressed="true">
+                All Questions
+            </button>
+
+            <button class="category-btn"
+                type="button"
+                data-category="account"
+                aria-pressed="false">
+                Account
+            </button>
+
+            <button class="category-btn"
+                type="button"
+                data-category="chatbot"
+                aria-pressed="false">
+                AI Chatbot
+            </button>
+
+            <button class="category-btn"
+                type="button"
+                data-category="technical"
+                aria-pressed="false">
+                Technical Support
+            </button>
+
+            <button class="category-btn"
+                type="button"
+                data-category="privacy"
+                aria-pressed="false">
+                Privacy & Security
+            </button>
+
+        </div>
+
+
+        <h2 class="section-title">Popular Questions</h2>
+
+        <div id="faqContainer">
+
+            <!-- Account FAQs -->
+
+            <div class="faq-item" data-category="account">
+
+                <button class="faq-question"
+                    type="button"
+                    aria-expanded="false">
+
+                    How do I create a SupportAI account?
+
+                    <span class="arrow">⌄</span>
+
+                </button>
+
+                <div class="faq-answer" hidden>
+
+                    Click on the Get Started button on the homepage.
+                    Enter your name, email and password, accept the terms
+                    and conditions, and submit the registration form.
+
+                </div>
+
+            </div>
+
+
+            <div class="faq-item" data-category="account">
+
+                <button class="faq-question"
+                    type="button"
+                    aria-expanded="false">
+
+                    How can I reset my password?
+
+                    <span class="arrow">⌄</span>
+
+                </button>
+
+                <div class="faq-answer" hidden>
+
+                    Visit the login page and click Forgot Password.
+                    Follow the password reset instructions sent to
+                    your registered email address.
+
+                </div>
+
+            </div>
+
+
+            <!-- Chatbot FAQs -->
+
+            <div class="faq-item" data-category="chatbot">
+
+                <button class="faq-question"
+                    type="button"
+                    aria-expanded="false">
+
+                    What is SupportAI?
+
+                    <span class="arrow">⌄</span>
+
+                </button>
+
+                <div class="faq-answer" hidden>
+
+                    SupportAI is an AI-powered customer support platform
+                    designed to answer customer questions and provide
+                    assistance through an AI chatbot.
+
+                </div>
+
+            </div>
+
+
+            <div class="faq-item" data-category="chatbot">
+
+                <button class="faq-question"
+                    type="button"
+                    aria-expanded="false">
+
+                    How does the AI chatbot work?
+
+                    <span class="arrow">⌄</span>
+
+                </button>
+
+                <div class="faq-answer" hidden>
+
+                    The chatbot receives your question, processes it
+                    using an AI model and generates a relevant response.
+                    It can also use frequently asked questions as context.
+
+                </div>
+
+            </div>
+
+
+            <div class="faq-item" data-category="chatbot">
+
+                <button class="faq-question"
+                    type="button"
+                    aria-expanded="false">
+
+                    Can I view my previous conversations?
+
+                    <span class="arrow">⌄</span>
+
+                </button>
+
+                <div class="faq-answer" hidden>
+
+                    Visit the Chat History section to access your
+                    previous conversations. This feature requires
+                    account authentication and saved chat data.
+
+                </div>
+
+            </div>
+
+
+            <!-- Technical FAQs -->
+
+            <div class="faq-item" data-category="technical">
+
+                <button class="faq-question"
+                    type="button"
+                    aria-expanded="false">
+
+                    What should I do if the chatbot is not responding?
+
+                    <span class="arrow">⌄</span>
+
+                </button>
+
+                <div class="faq-answer" hidden>
+
+                    Check your internet connection and try again.
+                    If the issue continues, contact the support team.
+
+                </div>
+
+            </div>
+
+
+            <div class="faq-item" data-category="technical">
+
+                <button class="faq-question"
+                    type="button"
+                    aria-expanded="false">
+
+                    Can I use SupportAI on my mobile phone?
+
+                    <span class="arrow">⌄</span>
+
+                </button>
+
+                <div class="faq-answer" hidden>
+
+                    Yes. SupportAI is designed with a responsive
+                    interface that works on desktops, tablets
+                    and mobile devices.
+
+                </div>
+
+            </div>
+
+
+            <!-- Privacy FAQs -->
+
+            <div class="faq-item" data-category="privacy">
+
+                <button class="faq-question"
+                    type="button"
+                    aria-expanded="false">
+
+                    Is my personal information secure?
+
+                    <span class="arrow">⌄</span>
+
+                </button>
+
+                <div class="faq-answer" hidden>
+
+                    SupportAI should use secure authentication,
+                    access controls and database security policies
+                    to protect personal information.
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- No Results -->
+
+        <div class="no-results" id="noResults" role="status">
+
+            <h3>No questions found!</h3>
+
+            <p>Try searching with a different keyword.</p>
+
+        </div>
+
+
+        <!-- Contact Support -->
+
+        <section class="contact">
+
+            <h2>Still need help?</h2>
+
+            <p>
+                Can't find the answer you're looking for?
+                Ask our AI chatbot for assistance.
+            </p>
+
+            <a href="chat.html" class="chat-btn">
+                Chat with SupportAI →
+            </a>
+
+        </section>
+
+    </main>
+
+
+    <!-- Footer -->
+
+    <footer>
+
+        <p>
+            © <span id="currentYear"></span> SupportAI.
+            All Rights Reserved.
+        </p>
+
+        <p>Smart Support. Instant Solutions.</p>
+
+    </footer>
+
+
+    <script>
+
+        // DOM Elements
+
+        const searchInput = document.getElementById("searchInput");
+
+        const faqItems = document.querySelectorAll(".faq-item");
+
+        const categoryButtons =
+            document.querySelectorAll(".category-btn");
+
+        const noResults = document.getElementById("noResults");
+
+        let selectedCategory = "all";
+
+
+        // Expand and collapse FAQ answers
+
+        faqItems.forEach(item => {
+
+            const question = item.querySelector(".faq-question");
+
+            const answer = item.querySelector(".faq-answer");
+
+            question.addEventListener("click", () => {
+
+                const isOpen =
+                    question.getAttribute("aria-expanded") === "true";
+
+                question.setAttribute("aria-expanded", String(!isOpen));
+
+                answer.hidden = isOpen;
+
+                item.classList.toggle("open", !isOpen);
+
+            });
+
+        });
+
+
+        // Category filtering
+
+        categoryButtons.forEach(button => {
+
+            button.addEventListener("click", () => {
+
+                categoryButtons.forEach(btn => {
+
+                    btn.classList.remove("active");
+
+                    btn.setAttribute("aria-pressed", "false");
+
+                });
+
+                button.classList.add("active");
+
+                button.setAttribute("aria-pressed", "true");
+
+                selectedCategory = button.dataset.category;
+
+                filterFAQs();
+
+            });
+
+        });
+
+
+        // Search and category filtering
+
+        function filterFAQs() {
+
+            const searchText = searchInput.value
+                .trim()
+                .toLowerCase();
+
+            let visibleCount = 0;
+
+            faqItems.forEach(item => {
+
+                const question =
+                    item.querySelector(".faq-question")
+                    .textContent.toLowerCase();
+
+                const answer =
+                    item.querySelector(".faq-answer")
+                    .textContent.toLowerCase();
+
+                const category = item.dataset.category;
+
+                const matchesSearch =
+                    question.includes(searchText) ||
+                    answer.includes(searchText);
+
+                const matchesCategory =
+                    selectedCategory === "all" ||
+                    category === selectedCategory;
+
+                const shouldDisplay =
+                    matchesSearch && matchesCategory;
+
+                item.hidden = !shouldDisplay;
+
+                if (shouldDisplay) {
+
+                    visibleCount++;
+
+                } else {
+
+                    item.classList.remove("open");
+
+                    item.querySelector(".faq-question")
+                        .setAttribute("aria-expanded", "false");
+
+                    item.querySelector(".faq-answer").hidden = true;
+
+                }
+
+            });
+
+            noResults.style.display =
+                visibleCount === 0 ? "block" : "none";
+
+        }
+
+
+        // Search event
+
+        searchInput.addEventListener("input", filterFAQs);
+
+
+        // Dynamic footer year
+
+        document.getElementById("currentYear").textContent =
+            new Date().getFullYear();
+
+    </script>
+
+</body>
+
+</html>
