@@ -285,8 +285,7 @@
     </main>
 
     <script type="module">
-      import { supabase } from "../supabase/supabase.js";
-
+      import { supabase } from "./js/supabase.js";
       // Show and Hide Password
 
       document.querySelectorAll(".toggle-password").forEach((button) => {
@@ -408,7 +407,7 @@
           message.style.color = "#dc2626";
 
           message.textContent = error.message;
-
+        } finally {
           registerButton.disabled = false;
 
           registerButton.textContent = "Create Account";
