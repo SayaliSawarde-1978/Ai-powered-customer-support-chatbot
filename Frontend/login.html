@@ -71,7 +71,7 @@
             color: #334155;
         }
 
-        input {
+        input:not([type="checkbox"]) {
             width: 100%;
             padding: 13px;
             border: 1px solid #cbd5e1;
@@ -143,6 +143,11 @@
 
         .login-btn:hover {
             background: #1d4ed8;
+        }
+
+        .login-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
         }
 
         .message {
@@ -289,21 +294,28 @@
 
     </main>
 
-    <script>
+    <script type="module">
+
+        import { supabase } from './js/supabase.js';
 
         // Show and Hide Password
 
-        const passwordInput = document.getElementById("password");
+        const passwordInput =
+            document.getElementById("password");
 
-        const togglePassword = document.getElementById("togglePassword");
+        const togglePassword =
+            document.getElementById("togglePassword");
 
         togglePassword.addEventListener("click", function () {
 
-            const isPasswordHidden = passwordInput.type === "password";
+            const isPasswordHidden =
+                passwordInput.type === "password";
 
-            passwordInput.type = isPasswordHidden ? "text" : "password";
+            passwordInput.type =
+                isPasswordHidden ? "text" : "password";
 
-            togglePassword.textContent = isPasswordHidden ? "Hide" : "Show";
+            togglePassword.textContent =
+                isPasswordHidden ? "Hide" : "Show";
 
             togglePassword.setAttribute(
                 "aria-label",
@@ -318,29 +330,28 @@
         });
 
 
-        // Login Form Validation
+        // Login Form with Supabase Authentication
 
-        const loginForm = document.getElementById("loginForm");
+        const loginForm =
+            document.getElementById("loginForm");
 
-        const message = document.getElementById("message");
+        const message =
+            document.getElementById("message");
 
-        loginForm.addEventListener("submit", function (event) {
+        const loginButton =
+            loginForm.querySelector(".login-btn");
+
+
+        loginForm.addEventListener("submit", async function (event) {
 
             event.preventDefault();
 
-            const email = document.getElementById("email").value.trim();
+            const email =
+                document.getElementById("email").value.trim();
 
             const password = passwordInput.value;
 
             message.style.color = "#dc2626";
-
-            if (!email || !password) {
-
-                message.textContent = "Please enter all required fields.";
-
-                return;
-
-            }
 
             if (!loginForm.checkValidity()) {
 
@@ -350,10 +361,78 @@
 
             }
 
-            message.style.color = "#2563eb";
+            if (!email || !password) {
 
-            message.textContent =
-                "Login form validated. Backend authentication is not connected yet.";
+                message.textContent =
+                    "Please enter your email and password.";
+
+                return;
+
+            }
+
+            try {
+
+                loginButton.disabled = true;
+
+                loginButton.textContent = "Logging in...";
+
+                message.style.color = "#2563eb";
+
+                message.textContent = "Verifying your account...";
+
+
+                const { data, error } =
+                    await supabase.auth.signInWithPassword({
+
+                        email: email,
+
+                        password: password
+
+                    });
+
+
+                if (error) {
+
+                    throw error;
+
+                }
+
+
+                if (!data.session || !data.user) {
+
+                    throw new Error(
+                        "Login successful, but no active session was returned."
+                    );
+
+                }
+
+
+                message.style.color = "#16a34a";
+
+                message.textContent =
+                    "Login successful! Redirecting...";
+
+
+                setTimeout(() => {
+
+                    window.location.href = "chat.html";
+
+                }, 1000);
+
+
+            } catch (error) {
+
+                message.style.color = "#dc2626";
+
+                message.textContent = error.message;
+
+            } finally {
+
+                loginButton.disabled = false;
+
+                loginButton.textContent = "Login";
+
+            }
 
         });
 
