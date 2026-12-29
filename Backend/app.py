@@ -1,3 +1,4 @@
+
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 from database import get_database_connection
@@ -13,18 +14,26 @@ def authenticate_user():
     auth_header = request.headers.get("Authorization")
 
     if not auth_header or not auth_header.startswith("Bearer "):
-        return None
+        return None, None
 
-    token = auth_header.split(" ", 1)[1]
+    token = auth_header.split(" ", 1)[1].strip()
+
+    if not token:
+        return None, None
 
     try:
-        supabase = get_database_connection()
+        supabase = get_database_connection(token)
+
         response = supabase.auth.get_user(token)
 
-        return response.user
+        if not response.user:
+            return None, None
+
+        return response.user, supabase
 
     except Exception:
-        return None
+        app.logger.exception("Authentication failed")
+        return None, None
 
 
 @app.route("/api/health", methods=["GET"])
@@ -39,7 +48,7 @@ def health_check():
 @app.route("/api/chat", methods=["POST"])
 def chat():
 
-    user = authenticate_user()
+    user, supabase = authenticate_user()
 
     if not user:
         return jsonify({
@@ -56,11 +65,9 @@ def chat():
             "error": "Message cannot be empty."
         }), 400
 
-    supabase = get_database_connection()
-
     try:
 
-        if conversation_id:
+        if conversation_id is not None:
 
             conversation = (
                 supabase.table("Conversation")
@@ -105,7 +112,9 @@ def chat():
 
         supabase.table("Conversation").update({
             "updated_at": datetime.now(timezone.utc).isoformat()
-        }).eq("id", conversation_id).eq(
+        }).eq(
+            "id", conversation_id
+        ).eq(
             "user_id", user.id
         ).execute()
 
@@ -127,7 +136,7 @@ def chat():
 @app.route("/api/conversations", methods=["GET"])
 def get_conversations():
 
-    user = authenticate_user()
+    user, supabase = authenticate_user()
 
     if not user:
         return jsonify({
@@ -135,8 +144,6 @@ def get_conversations():
         }), 401
 
     try:
-
-        supabase = get_database_connection()
 
         response = (
             supabase.table("Conversation")
@@ -165,7 +172,7 @@ def get_conversations():
 )
 def get_messages(conversation_id):
 
-    user = authenticate_user()
+    user, supabase = authenticate_user()
 
     if not user:
         return jsonify({
@@ -173,8 +180,6 @@ def get_messages(conversation_id):
         }), 401
 
     try:
-
-        supabase = get_database_connection()
 
         conversation = (
             supabase.table("Conversation")
