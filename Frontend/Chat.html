@@ -1,5 +1,7 @@
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -272,6 +274,10 @@
             margin-top: 12px;
         }
 
+        .error-text {
+            color: #dc2626;
+        }
+
         /* Responsive */
 
         @media(max-width: 768px) {
@@ -338,6 +344,7 @@
                 padding: 5px;
             }
         }
+
     </style>
 </head>
 
@@ -356,7 +363,7 @@
         <h4>RECENT CHATS</h4>
 
         <div class="history-list" id="historyList">
-            <p class="empty-history">No conversations yet.</p>
+            <p class="empty-history">Loading conversations...</p>
         </div>
 
         <div class="sidebar-bottom">
@@ -367,12 +374,11 @@
 
             <a href="faq.html">? FAQs</a>
 
-            <a href="login.html">↪ Logout</a>
+            <a href="#" id="logoutBtn">↪ Logout</a>
 
         </div>
 
     </aside>
-
 
     <!-- Main Content -->
 
@@ -389,7 +395,6 @@
             </div>
 
         </header>
-
 
         <!-- Chat Messages -->
 
@@ -414,7 +419,6 @@
             <div id="messages"></div>
 
         </section>
-
 
         <!-- Chat Input -->
 
@@ -448,15 +452,19 @@
                 class="input-note"
                 id="connectionStatus"
                 role="status">
-                AI service is not connected yet.
+                Connecting to database...
             </p>
 
         </footer>
 
     </main>
 
+    <!-- Supabase Integration -->
 
-    <script>
+    <script type="module">
+
+        import { supabase } from "../supabase/supabase.js";
+
 
         // DOM Elements
 
@@ -468,73 +476,215 @@
         const chatForm = document.getElementById("chatForm");
         const sendBtn = document.getElementById("sendBtn");
         const connectionStatus = document.getElementById("connectionStatus");
+        const userProfile = document.getElementById("userProfile");
 
 
-        // Empty conversation data.
-        // Actual conversations will be loaded from the backend later.
+        // Current user and conversation
 
+        let currentUser = null;
+        let currentConversationId = null;
         let conversations = [];
         let currentConversation = [];
-        let currentConversationId = null;
+
+        let isSending = false;
 
 
-        // Generate a temporary client-side conversation ID.
-        // This is not a database ID.
+        // Display status
 
-        function createConversationId() {
-            return crypto.randomUUID();
+        function setStatus(message, isError = false) {
+
+            connectionStatus.textContent = message;
+
+            connectionStatus.classList.toggle(
+                "error-text",
+                isError
+            );
+
+        }
+
+
+        // Initialize authenticated user
+
+        async function initializeChat() {
+
+            try {
+
+                const {
+                    data: { user },
+                    error
+                } = await supabase.auth.getUser();
+
+                if (error || !user) {
+
+                    window.location.href = "login.html";
+
+                    return;
+                }
+
+                currentUser = user;
+
+                userProfile.textContent =
+                    user.email
+                        ? user.email.charAt(0).toUpperCase()
+                        : "";
+
+                await loadConversations();
+
+                setStatus("Connected to Supabase database.");
+
+            } catch (error) {
+
+                console.error("Initialization error:", error);
+
+                setStatus(
+                    "Unable to connect to the database.",
+                    true
+                );
+
+            }
+
+        }
+
+
+        // Load conversations from Supabase
+
+        async function loadConversations() {
+
+            const { data, error } = await supabase
+                .from("Conversation")
+                .select("*")
+                .eq("user_id", currentUser.id)
+                .order("updated_at", { ascending: false });
+
+            if (error) {
+
+                console.error("Conversation loading error:", error);
+
+                setStatus(
+                    "Unable to load conversations: " + error.message,
+                    true
+                );
+
+                return;
+            }
+
+            conversations = data || [];
+
+            updateHistory();
+
         }
 
 
         // Display messages
 
-        function addMessage(text, sender) {
+        function addMessage(content, sender) {
 
             welcome.style.display = "none";
 
             const message = document.createElement("div");
-            message.className = "message " + sender;
+
+            message.className =
+                "message " + (sender === "user" ? "user" : "assistant");
 
             const avatar = document.createElement("div");
-            avatar.className = "avatar";
-            avatar.textContent = sender === "user" ? "👤" : "🤖";
 
-            const content = document.createElement("div");
-            content.className = "message-content";
-            content.textContent = text;
+            avatar.className = "avatar";
+
+            avatar.textContent =
+                sender === "user" ? "👤" : "🤖";
+
+            const messageContent = document.createElement("div");
+
+            messageContent.className = "message-content";
+
+            messageContent.textContent = content;
 
             message.appendChild(avatar);
-            message.appendChild(content);
+
+            message.appendChild(messageContent);
 
             messages.appendChild(message);
 
             chatArea.scrollTop = chatArea.scrollHeight;
+
         }
 
 
-        // Create a new conversation when needed
+        // Create conversation in Supabase
 
-        function ensureConversation() {
+        async function createConversation(firstMessage) {
 
-            if (!currentConversationId) {
+            const title = firstMessage.substring(0, 80);
 
-                currentConversationId = createConversationId();
+            const { data, error } = await supabase
+                .from("Conversation")
+                .insert({
 
-                conversations.push({
-                    id: currentConversationId,
-                    messages: currentConversation
-                });
+                    user_id: currentUser.id,
 
-                updateHistory();
+                    title: title
+
+                })
+                .select()
+                .single();
+
+            if (error) {
+
+                console.error("Conversation creation error:", error);
+
+                throw error;
             }
+
+            currentConversationId = data.id;
+
+            conversations.unshift(data);
+
+            updateHistory();
+
+            return data.id;
+
+        }
+
+
+        // Save message in Supabase
+
+        async function saveMessage(content, senderType) {
+
+            const { data, error } = await supabase
+                .from("Messages")
+                .insert({
+
+                    conversation_id: currentConversationId,
+
+                    sender_type: senderType,
+
+                    content: content
+
+                })
+                .select()
+                .single();
+
+            if (error) {
+
+                console.error("Message saving error:", error);
+
+                throw error;
+            }
+
+            return data;
+
         }
 
 
         // Send user message
 
-        function sendMessage(event) {
+        async function sendMessage(event) {
 
             event.preventDefault();
+
+            if (isSending || !currentUser) {
+                return;
+            }
 
             const text = userInput.value.trim();
 
@@ -542,52 +692,92 @@
                 return;
             }
 
-            ensureConversation();
+            isSending = true;
 
-            addMessage(text, "user");
+            sendBtn.disabled = true;
 
-            currentConversation.push({
-                sender: "user",
-                content: text
-            });
+            userInput.disabled = true;
 
-            userInput.value = "";
+            try {
 
-            /*
-                AI BACKEND INTEGRATION PENDING
+                // Create conversation if required
 
-                Connect this function to your backend API.
+                if (!currentConversationId) {
 
-                Do not put your OpenAI API key in frontend JavaScript.
+                    await createConversation(text);
 
-                The backend should securely call the AI service
-                and return the generated response.
-            */
+                }
 
-            connectionStatus.textContent =
-                "Your message is displayed. AI backend integration is pending.";
+                // Save message in database
+
+                const savedMessage = await saveMessage(
+                    text,
+                    "user"
+                );
+
+                // Display saved message
+
+                currentConversation.push(savedMessage);
+
+                addMessage(
+                    savedMessage.content,
+                    "user"
+                );
+
+                userInput.value = "";
+
+                // Update conversation timestamp
+
+                const { error: updateError } = await supabase
+                    .from("Conversation")
+                    .update({
+
+                        updated_at: new Date().toISOString()
+
+                    })
+                    .eq("id", currentConversationId)
+                    .eq("user_id", currentUser.id);
+
+                if (updateError) {
+
+                    console.error(
+                        "Conversation update error:",
+                        updateError
+                    );
+
+                }
+
+                await loadConversations();
+
+                setStatus(
+                    "Message successfully saved. AI backend integration is pending."
+                );
+
+            } catch (error) {
+
+                console.error("Send message error:", error);
+
+                setStatus(
+                    "Unable to save message: " + error.message,
+                    true
+                );
+
+            } finally {
+
+                isSending = false;
+
+                sendBtn.disabled = false;
+
+                userInput.disabled = false;
+
+                userInput.focus();
+
+            }
 
         }
 
 
-        // New conversation
-
-        function startNewChat() {
-
-            currentConversation = [];
-            currentConversationId = null;
-
-            messages.innerHTML = "";
-
-            welcome.style.display = "block";
-
-            updateHistory();
-
-            userInput.focus();
-        }
-
-
-        // Update recent chat list
+        // Update recent conversations
 
         function updateHistory() {
 
@@ -598,6 +788,7 @@
                 const emptyMessage = document.createElement("p");
 
                 emptyMessage.className = "empty-history";
+
                 emptyMessage.textContent = "No conversations yet.";
 
                 historyList.appendChild(emptyMessage);
@@ -611,20 +802,22 @@
 
                 item.className = "history-item";
 
-                const firstMessage = conversation.messages.find(
-                    message => message.sender === "user"
-                );
+                item.textContent =
+                    conversation.title || "New Conversation";
 
-                item.textContent = firstMessage
-                    ? firstMessage.content
-                    : "New Conversation";
+                if (
+                    String(conversation.id) ===
+                    String(currentConversationId)
+                ) {
 
-                if (conversation.id === currentConversationId) {
                     item.classList.add("active");
+
                 }
 
                 item.addEventListener("click", () => {
+
                     openConversation(conversation.id);
+
                 });
 
                 historyList.appendChild(item);
@@ -634,43 +827,144 @@
         }
 
 
-        // Open an existing conversation in this page session
+        // Open existing conversation
 
-        function openConversation(id) {
+        async function openConversation(id) {
 
-            const selectedConversation = conversations.find(
-                conversation => conversation.id === id
-            );
-
-            if (!selectedConversation) {
+            if (isSending) {
                 return;
             }
 
-            currentConversationId = selectedConversation.id;
-            currentConversation = selectedConversation.messages;
+            try {
+
+                const { data, error } = await supabase
+                    .from("Messages")
+                    .select("*")
+                    .eq("conversation_id", id)
+                    .order("created_at", { ascending: true });
+
+                if (error) {
+
+                    throw error;
+
+                }
+
+                currentConversationId = id;
+
+                currentConversation = data || [];
+
+                messages.innerHTML = "";
+
+                welcome.style.display = "none";
+
+                if (currentConversation.length === 0) {
+
+                    welcome.style.display = "block";
+
+                }
+
+                currentConversation.forEach(message => {
+
+                    addMessage(
+                        message.content,
+                        message.sender_type
+                    );
+
+                });
+
+                updateHistory();
+
+                setStatus("Conversation loaded successfully.");
+
+            } catch (error) {
+
+                console.error("Opening conversation error:", error);
+
+                setStatus(
+                    "Unable to open conversation: " + error.message,
+                    true
+                );
+
+            }
+
+        }
+
+
+        // Start new conversation
+
+        function startNewChat() {
+
+            if (isSending) {
+                return;
+            }
+
+            currentConversationId = null;
+
+            currentConversation = [];
 
             messages.innerHTML = "";
 
-            welcome.style.display = "none";
-
-            currentConversation.forEach(message => {
-                addMessage(message.content, message.sender);
-            });
+            welcome.style.display = "block";
 
             updateHistory();
+
+            setStatus("Ready to start a new conversation.");
+
+            userInput.focus();
+
+        }
+
+
+        // Logout
+
+        async function logout() {
+
+            const { error } = await supabase.auth.signOut();
+
+            if (error) {
+
+                console.error("Logout error:", error);
+
+                setStatus(
+                    "Unable to log out: " + error.message,
+                    true
+                );
+
+                return;
+            }
+
+            window.location.href = "login.html";
 
         }
 
 
         // Event listeners
 
-        chatForm.addEventListener("submit", sendMessage);
+        chatForm.addEventListener(
+            "submit",
+            sendMessage
+        );
 
         document.getElementById("newChat").addEventListener(
             "click",
             startNewChat
         );
 
+        document.getElementById("logoutBtn").addEventListener(
+            "click",
+            async (event) => {
+
+                event.preventDefault();
+
+                await logout();
+
+            }
+        );
+
+
+        // Initialize application
+
+        initializeChat();
 
     </script>
 
