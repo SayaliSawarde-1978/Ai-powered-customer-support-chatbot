@@ -371,11 +371,10 @@
           message.textContent = "Please wait...";
 
           const { data, error } = await supabase.auth.signUp({
-            email: email,
-
-            password: password,
-
+            email,
+            password,
             options: {
+              emailRedirectTo: "http://127.0.0.1:5500/Frontend/login.html",
               data: {
                 full_name: name,
               },
