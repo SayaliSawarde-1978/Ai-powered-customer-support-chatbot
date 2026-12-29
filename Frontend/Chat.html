@@ -1,972 +1,770 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <title>Chat | SupportAI</title>
 
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-        }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+      }
 
-        body {
-            min-height: 100vh;
-            height: 100vh;
-            display: flex;
-            background: #f8fafc;
-            color: #1e293b;
-            overflow: hidden;
-        }
+      body {
+        min-height: 100vh;
+        height: 100vh;
+        display: flex;
+        background: #f8fafc;
+        color: #1e293b;
+        overflow: hidden;
+      }
 
-        /* Sidebar */
+      /* Sidebar */
 
+      .sidebar {
+        width: 260px;
+        flex-shrink: 0;
+        background: #0f172a;
+        color: white;
+        padding: 22px 15px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .logo {
+        font-size: 25px;
+        font-weight: bold;
+        color: #60a5fa;
+        margin-bottom: 30px;
+        padding-left: 10px;
+      }
+
+      .new-chat {
+        padding: 13px;
+        background: #2563eb;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 15px;
+        cursor: pointer;
+        margin-bottom: 25px;
+      }
+
+      .new-chat:hover {
+        background: #1d4ed8;
+      }
+
+      .sidebar h4 {
+        color: #94a3b8;
+        font-size: 13px;
+        margin-bottom: 15px;
+        padding-left: 10px;
+      }
+
+      .history-list {
+        overflow-y: auto;
+      }
+
+      .history-item {
+        padding: 12px;
+        color: #cbd5e1;
+        border-radius: 7px;
+        cursor: pointer;
+        font-size: 14px;
+        margin-bottom: 5px;
+        overflow-wrap: anywhere;
+      }
+
+      .history-item:hover,
+      .history-item.active {
+        background: #1e293b;
+      }
+
+      .empty-history {
+        color: #94a3b8;
+        font-size: 13px;
+        padding: 10px;
+      }
+
+      .sidebar-bottom {
+        margin-top: auto;
+      }
+
+      .sidebar-bottom a {
+        display: block;
+        color: #cbd5e1;
+        text-decoration: none;
+        padding: 12px;
+        font-size: 14px;
+      }
+
+      .sidebar-bottom a:hover {
+        color: white;
+      }
+
+      /* Main Area */
+
+      .main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+
+      .topbar {
+        min-height: 70px;
+        background: white;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 30px;
+      }
+
+      .topbar h3 {
+        font-size: 18px;
+      }
+
+      .user-profile {
+        background: #e2e8f0;
+        color: #475569;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+      }
+
+      /* Chat Area */
+
+      .chat-area {
+        flex: 1;
+        overflow-y: auto;
+        padding: 30px 15%;
+      }
+
+      .welcome {
+        text-align: center;
+        margin-top: 100px;
+      }
+
+      .welcome .robot {
+        font-size: 65px;
+        margin-bottom: 20px;
+      }
+
+      .welcome h1 {
+        font-size: 30px;
+        margin-bottom: 12px;
+      }
+
+      .welcome p {
+        color: #64748b;
+        line-height: 1.6;
+      }
+
+      /* Messages */
+
+      .message {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 25px;
+        align-items: flex-start;
+      }
+
+      .message.user {
+        flex-direction: row-reverse;
+      }
+
+      .avatar {
+        flex-shrink: 0;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: #dbeafe;
+      }
+
+      .message-content {
+        max-width: 75%;
+        padding: 14px 17px;
+        border-radius: 12px;
+        background: white;
+        border: 1px solid #e2e8f0;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+      }
+
+      .user .message-content {
+        background: #2563eb;
+        color: white;
+        border: none;
+      }
+
+      .status-message {
+        color: #64748b;
+        font-size: 14px;
+        margin: 0 0 20px 48px;
+      }
+
+      .error-message {
+        color: #dc2626;
+      }
+
+      /* Input Area */
+
+      .input-area {
+        background: white;
+        padding: 20px 15%;
+        border-top: 1px solid #e2e8f0;
+      }
+
+      .input-box {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        padding: 8px 12px;
+      }
+
+      .input-box:focus-within {
+        border-color: #2563eb;
+      }
+
+      .input-box input {
+        flex: 1;
+        border: none;
+        outline: none;
+        padding: 12px;
+        font-size: 15px;
+        min-width: 0;
+      }
+
+      .send-btn {
+        background: #2563eb;
+        border: none;
+        color: white;
+        padding: 12px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+
+      .send-btn:hover {
+        background: #1d4ed8;
+      }
+
+      .send-btn:disabled {
+        background: #94a3b8;
+        cursor: not-allowed;
+      }
+
+      .input-note {
+        text-align: center;
+        color: #94a3b8;
+        font-size: 11px;
+        margin-top: 12px;
+      }
+
+      .error-text {
+        color: #dc2626;
+      }
+
+      /* Responsive */
+
+      @media (max-width: 768px) {
         .sidebar {
-            width: 260px;
-            flex-shrink: 0;
-            background: #0f172a;
-            color: white;
-            padding: 22px 15px;
-            display: flex;
-            flex-direction: column;
+          width: 65px;
+          padding: 15px 8px;
         }
 
         .logo {
-            font-size: 25px;
-            font-weight: bold;
-            color: #60a5fa;
-            margin-bottom: 30px;
-            padding-left: 10px;
+          font-size: 16px;
+          padding: 0;
+          text-align: center;
         }
 
         .new-chat {
-            padding: 13px;
-            background: #2563eb;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 15px;
-            cursor: pointer;
-            margin-bottom: 25px;
+          font-size: 0;
         }
 
-        .new-chat:hover {
-            background: #1d4ed8;
+        .new-chat::after {
+          content: "+";
+          font-size: 22px;
         }
 
-        .sidebar h4 {
-            color: #94a3b8;
-            font-size: 13px;
-            margin-bottom: 15px;
-            padding-left: 10px;
-        }
-
-        .history-list {
-            overflow-y: auto;
-        }
-
-        .history-item {
-            padding: 12px;
-            color: #cbd5e1;
-            border-radius: 7px;
-            cursor: pointer;
-            font-size: 14px;
-            margin-bottom: 5px;
-            overflow-wrap: anywhere;
-        }
-
-        .history-item:hover,
-        .history-item.active {
-            background: #1e293b;
-        }
-
-        .empty-history {
-            color: #94a3b8;
-            font-size: 13px;
-            padding: 10px;
-        }
-
-        .sidebar-bottom {
-            margin-top: auto;
-        }
-
+        .sidebar h4,
+        .history-item,
+        .empty-history,
         .sidebar-bottom a {
-            display: block;
-            color: #cbd5e1;
-            text-decoration: none;
-            padding: 12px;
-            font-size: 14px;
+          font-size: 0;
+          text-align: center;
         }
-
-        .sidebar-bottom a:hover {
-            color: white;
-        }
-
-        /* Main Area */
-
-        .main {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            min-width: 0;
-        }
-
-        .topbar {
-            min-height: 70px;
-            background: white;
-            border-bottom: 1px solid #e2e8f0;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 30px;
-        }
-
-        .topbar h3 {
-            font-size: 18px;
-        }
-
-        .user-profile {
-            background: #e2e8f0;
-            color: #475569;
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            display: grid;
-            place-items: center;
-        }
-
-        /* Chat Area */
 
         .chat-area {
-            flex: 1;
-            overflow-y: auto;
-            padding: 30px 15%;
+          padding: 25px 15px;
+        }
+
+        .input-area {
+          padding: 15px;
         }
 
         .welcome {
-            text-align: center;
-            margin-top: 100px;
-        }
-
-        .welcome .robot {
-            font-size: 65px;
-            margin-bottom: 20px;
+          margin-top: 60px;
         }
 
         .welcome h1 {
-            font-size: 30px;
-            margin-bottom: 12px;
+          font-size: 23px;
         }
 
-        .welcome p {
-            color: #64748b;
-            line-height: 1.6;
-        }
-
-        /* Messages */
-
-        .message {
-            display: flex;
-            gap: 12px;
-            margin-bottom: 25px;
-            align-items: flex-start;
-        }
-
-        .message.user {
-            flex-direction: row-reverse;
-        }
-
-        .avatar {
-            flex-shrink: 0;
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            display: grid;
-            place-items: center;
-            background: #dbeafe;
+        .topbar {
+          padding: 0 15px;
         }
 
         .message-content {
-            max-width: 75%;
-            padding: 14px 17px;
-            border-radius: 12px;
-            background: white;
-            border: 1px solid #e2e8f0;
-            line-height: 1.6;
-            overflow-wrap: anywhere;
-            white-space: pre-wrap;
+          max-width: 90%;
         }
+      }
 
-        .user .message-content {
-            background: #2563eb;
-            color: white;
-            border: none;
-        }
-
-        .status-message {
-            color: #64748b;
-            font-size: 14px;
-            margin: 0 0 20px 48px;
-        }
-
-        .error-message {
-            color: #dc2626;
-        }
-
-        /* Input Area */
-
-        .input-area {
-            background: white;
-            padding: 20px 15%;
-            border-top: 1px solid #e2e8f0;
+      @media (max-width: 400px) {
+        .send-btn {
+          padding: 10px;
         }
 
         .input-box {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            border: 1px solid #cbd5e1;
-            border-radius: 12px;
-            padding: 8px 12px;
+          gap: 4px;
+          padding: 5px;
         }
-
-        .input-box:focus-within {
-            border-color: #2563eb;
-        }
-
-        .input-box input {
-            flex: 1;
-            border: none;
-            outline: none;
-            padding: 12px;
-            font-size: 15px;
-            min-width: 0;
-        }
-
-        .send-btn {
-            background: #2563eb;
-            border: none;
-            color: white;
-            padding: 12px 20px;
-            border-radius: 8px;
-            cursor: pointer;
-        }
-
-        .send-btn:hover {
-            background: #1d4ed8;
-        }
-
-        .send-btn:disabled {
-            background: #94a3b8;
-            cursor: not-allowed;
-        }
-
-        .input-note {
-            text-align: center;
-            color: #94a3b8;
-            font-size: 11px;
-            margin-top: 12px;
-        }
-
-        .error-text {
-            color: #dc2626;
-        }
-
-        /* Responsive */
-
-        @media(max-width: 768px) {
-            .sidebar {
-                width: 65px;
-                padding: 15px 8px;
-            }
-
-            .logo {
-                font-size: 16px;
-                padding: 0;
-                text-align: center;
-            }
-
-            .new-chat {
-                font-size: 0;
-            }
-
-            .new-chat::after {
-                content: "+";
-                font-size: 22px;
-            }
-
-            .sidebar h4,
-            .history-item,
-            .empty-history,
-            .sidebar-bottom a {
-                font-size: 0;
-                text-align: center;
-            }
-
-            .chat-area {
-                padding: 25px 15px;
-            }
-
-            .input-area {
-                padding: 15px;
-            }
-
-            .welcome {
-                margin-top: 60px;
-            }
-
-            .welcome h1 {
-                font-size: 23px;
-            }
-
-            .topbar {
-                padding: 0 15px;
-            }
-
-            .message-content {
-                max-width: 90%;
-            }
-        }
-
-        @media(max-width: 400px) {
-            .send-btn {
-                padding: 10px;
-            }
-
-            .input-box {
-                gap: 4px;
-                padding: 5px;
-            }
-        }
-
+      }
     </style>
-</head>
+  </head>
 
-<body>
-
+  <body>
     <!-- Sidebar -->
 
     <aside class="sidebar">
+      <div class="logo">SupportAI</div>
 
-        <div class="logo">SupportAI</div>
+      <button class="new-chat" id="newChat" type="button">+ New Chat</button>
 
-        <button class="new-chat" id="newChat" type="button">
-            + New Chat
-        </button>
+      <h4>RECENT CHATS</h4>
 
-        <h4>RECENT CHATS</h4>
+      <div class="history-list" id="historyList">
+        <p class="empty-history">Loading conversations...</p>
+      </div>
 
-        <div class="history-list" id="historyList">
-            <p class="empty-history">Loading conversations...</p>
-        </div>
+      <div class="sidebar-bottom">
+        <a href="index.html">⌂ Home</a>
 
-        <div class="sidebar-bottom">
+        <a href="chat-history.html">◷ Chat History</a>
 
-            <a href="index.html">⌂ Home</a>
+        <a href="faq.html">? FAQs</a>
 
-            <a href="chat-history.html">◷ Chat History</a>
-
-            <a href="faq.html">? FAQs</a>
-
-            <a href="#" id="logoutBtn">↪ Logout</a>
-
-        </div>
-
+        <a href="#" id="logoutBtn">↪ Logout</a>
+      </div>
     </aside>
 
     <!-- Main Content -->
 
     <main class="main">
+      <header class="topbar">
+        <h3>AI Customer Support</h3>
 
-        <header class="topbar">
+        <div
+          class="user-profile"
+          id="userProfile"
+          aria-label="User profile"
+        ></div>
+      </header>
 
-            <h3>AI Customer Support</h3>
+      <!-- Chat Messages -->
 
-            <div
-                class="user-profile"
-                id="userProfile"
-                aria-label="User profile">
-            </div>
+      <section class="chat-area" id="chatArea" aria-live="polite">
+        <div class="welcome" id="welcome">
+          <div class="robot">🤖</div>
 
-        </header>
+          <h1>Hello! How can I help you?</h1>
 
-        <!-- Chat Messages -->
+          <p>
+            Welcome to SupportAI.<br />
+            Ask your question to get assistance.
+          </p>
+        </div>
 
-        <section
-            class="chat-area"
-            id="chatArea"
-            aria-live="polite">
+        <div id="messages"></div>
+      </section>
 
-            <div class="welcome" id="welcome">
+      <!-- Chat Input -->
 
-                <div class="robot">🤖</div>
+      <footer class="input-area">
+        <form class="input-box" id="chatForm">
+          <input
+            type="text"
+            id="userInput"
+            placeholder="Type your message here..."
+            autocomplete="off"
+            aria-label="Type your message"
+            required
+          />
 
-                <h1>Hello! How can I help you?</h1>
+          <button class="send-btn" id="sendBtn" type="submit">Send ➤</button>
+        </form>
 
-                <p>
-                    Welcome to SupportAI.<br>
-                    Ask your question to get assistance.
-                </p>
+        <p class="input-note">
+          SupportAI AI responses may not always be accurate.
+        </p>
 
-            </div>
-
-            <div id="messages"></div>
-
-        </section>
-
-        <!-- Chat Input -->
-
-        <footer class="input-area">
-
-            <form class="input-box" id="chatForm">
-
-                <input
-                    type="text"
-                    id="userInput"
-                    placeholder="Type your message here..."
-                    autocomplete="off"
-                    aria-label="Type your message"
-                    required
-                >
-
-                <button
-                    class="send-btn"
-                    id="sendBtn"
-                    type="submit">
-                    Send ➤
-                </button>
-
-            </form>
-
-            <p class="input-note">
-                SupportAI AI responses may not always be accurate.
-            </p>
-
-            <p
-                class="input-note"
-                id="connectionStatus"
-                role="status">
-                Connecting to database...
-            </p>
-
-        </footer>
-
+        <p class="input-note" id="connectionStatus" role="status">
+          Connecting to database...
+        </p>
+      </footer>
     </main>
 
     <!-- Supabase Integration -->
 
+    <!-- Supabase and Flask Integration -->
+
     <script type="module">
+      import { supabase } from "../supabase/supabase.js";
 
-        import { supabase } from "../supabase/supabase.js";
+      const API_URL = "http://127.0.0.1:5000";
 
+      // DOM Elements
 
-        // DOM Elements
+      const userInput = document.getElementById("userInput");
+      const messages = document.getElementById("messages");
+      const chatArea = document.getElementById("chatArea");
+      const welcome = document.getElementById("welcome");
+      const historyList = document.getElementById("historyList");
+      const chatForm = document.getElementById("chatForm");
+      const sendBtn = document.getElementById("sendBtn");
+      const connectionStatus = document.getElementById("connectionStatus");
+      const userProfile = document.getElementById("userProfile");
 
-        const userInput = document.getElementById("userInput");
-        const messages = document.getElementById("messages");
-        const chatArea = document.getElementById("chatArea");
-        const welcome = document.getElementById("welcome");
-        const historyList = document.getElementById("historyList");
-        const chatForm = document.getElementById("chatForm");
-        const sendBtn = document.getElementById("sendBtn");
-        const connectionStatus = document.getElementById("connectionStatus");
-        const userProfile = document.getElementById("userProfile");
+      // Application state
 
+      let currentUser = null;
+      let currentConversationId = null;
+      let conversations = [];
+      let currentConversation = [];
+      let isSending = false;
 
-        // Current user and conversation
+      // Display status
 
-        let currentUser = null;
-        let currentConversationId = null;
-        let conversations = [];
-        let currentConversation = [];
+      function setStatus(message, isError = false) {
+        connectionStatus.textContent = message;
 
-        let isSending = false;
+        connectionStatus.classList.toggle("error-text", isError);
+      }
 
+      // Get authenticated session
 
-        // Display status
+      async function getAccessToken() {
+        const { data, error } = await supabase.auth.getSession();
 
-        function setStatus(message, isError = false) {
-
-            connectionStatus.textContent = message;
-
-            connectionStatus.classList.toggle(
-                "error-text",
-                isError
-            );
-
+        if (error || !data.session) {
+          throw new Error("Session expired. Please log in again.");
         }
 
+        return data.session.access_token;
+      }
 
-        // Initialize authenticated user
+      // Send authenticated requests to Flask
 
-        async function initializeChat() {
+      async function backendRequest(endpoint, options = {}) {
+        const token = await getAccessToken();
 
-            try {
+        const response = await fetch(API_URL + endpoint, {
+          ...options,
 
-                const {
-                    data: { user },
-                    error
-                } = await supabase.auth.getUser();
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + token,
+            ...options.headers,
+          },
+        });
 
-                if (error || !user) {
+        const result = await response.json();
 
-                    window.location.href = "login.html";
-
-                    return;
-                }
-
-                currentUser = user;
-
-                userProfile.textContent =
-                    user.email
-                        ? user.email.charAt(0).toUpperCase()
-                        : "";
-
-                await loadConversations();
-
-                setStatus("Connected to Supabase database.");
-
-            } catch (error) {
-
-                console.error("Initialization error:", error);
-
-                setStatus(
-                    "Unable to connect to the database.",
-                    true
-                );
-
-            }
-
+        if (!response.ok) {
+          throw new Error(result.error || "Backend request failed.");
         }
 
-
-        // Load conversations from Supabase
-
-        async function loadConversations() {
-
-            const { data, error } = await supabase
-                .from("Conversation")
-                .select("*")
-                .eq("user_id", currentUser.id)
-                .order("updated_at", { ascending: false });
-
-            if (error) {
-
-                console.error("Conversation loading error:", error);
-
-                setStatus(
-                    "Unable to load conversations: " + error.message,
-                    true
-                );
-
-                return;
-            }
-
-            conversations = data || [];
-
-            updateHistory();
-
-        }
-
-
-        // Display messages
-
-        function addMessage(content, sender) {
-
-            welcome.style.display = "none";
-
-            const message = document.createElement("div");
-
-            message.className =
-                "message " + (sender === "user" ? "user" : "assistant");
-
-            const avatar = document.createElement("div");
-
-            avatar.className = "avatar";
-
-            avatar.textContent =
-                sender === "user" ? "👤" : "🤖";
-
-            const messageContent = document.createElement("div");
-
-            messageContent.className = "message-content";
-
-            messageContent.textContent = content;
-
-            message.appendChild(avatar);
-
-            message.appendChild(messageContent);
-
-            messages.appendChild(message);
-
-            chatArea.scrollTop = chatArea.scrollHeight;
-
-        }
-
-
-        // Create conversation in Supabase
-
-        async function createConversation(firstMessage) {
-
-            const title = firstMessage.substring(0, 80);
-
-            const { data, error } = await supabase
-                .from("Conversation")
-                .insert({
-
-                    user_id: currentUser.id,
-
-                    title: title
-
-                })
-                .select()
-                .single();
-
-            if (error) {
-
-                console.error("Conversation creation error:", error);
-
-                throw error;
-            }
-
-            currentConversationId = data.id;
-
-            conversations.unshift(data);
-
-            updateHistory();
-
-            return data.id;
-
-        }
-
-
-        // Save message in Supabase
-
-        async function saveMessage(content, senderType) {
-
-            const { data, error } = await supabase
-                .from("Messages")
-                .insert({
-
-                    conversation_id: currentConversationId,
-
-                    sender_type: senderType,
-
-                    content: content
-
-                })
-                .select()
-                .single();
-
-            if (error) {
-
-                console.error("Message saving error:", error);
-
-                throw error;
-            }
-
-            return data;
-
-        }
-
-
-        // Send user message
-
-        async function sendMessage(event) {
-
-            event.preventDefault();
-
-            if (isSending || !currentUser) {
-                return;
-            }
-
-            const text = userInput.value.trim();
-
-            if (!text) {
-                return;
-            }
-
-            isSending = true;
-
-            sendBtn.disabled = true;
-
-            userInput.disabled = true;
-
-            try {
-
-                // Create conversation if required
-
-                if (!currentConversationId) {
-
-                    await createConversation(text);
-
-                }
-
-                // Save message in database
-
-                const savedMessage = await saveMessage(
-                    text,
-                    "user"
-                );
-
-                // Display saved message
-
-                currentConversation.push(savedMessage);
-
-                addMessage(
-                    savedMessage.content,
-                    "user"
-                );
-
-                userInput.value = "";
-
-                // Update conversation timestamp
-
-                const { error: updateError } = await supabase
-                    .from("Conversation")
-                    .update({
-
-                        updated_at: new Date().toISOString()
-
-                    })
-                    .eq("id", currentConversationId)
-                    .eq("user_id", currentUser.id);
-
-                if (updateError) {
-
-                    console.error(
-                        "Conversation update error:",
-                        updateError
-                    );
-
-                }
-
-                await loadConversations();
-
-                setStatus(
-                    "Message successfully saved. AI backend integration is pending."
-                );
-
-            } catch (error) {
-
-                console.error("Send message error:", error);
-
-                setStatus(
-                    "Unable to save message: " + error.message,
-                    true
-                );
-
-            } finally {
-
-                isSending = false;
-
-                sendBtn.disabled = false;
-
-                userInput.disabled = false;
-
-                userInput.focus();
-
-            }
-
-        }
-
-
-        // Update recent conversations
-
-        function updateHistory() {
-
-            historyList.innerHTML = "";
-
-            if (conversations.length === 0) {
-
-                const emptyMessage = document.createElement("p");
-
-                emptyMessage.className = "empty-history";
-
-                emptyMessage.textContent = "No conversations yet.";
-
-                historyList.appendChild(emptyMessage);
-
-                return;
-            }
-
-            conversations.forEach(conversation => {
-
-                const item = document.createElement("div");
-
-                item.className = "history-item";
-
-                item.textContent =
-                    conversation.title || "New Conversation";
-
-                if (
-                    String(conversation.id) ===
-                    String(currentConversationId)
-                ) {
-
-                    item.classList.add("active");
-
-                }
-
-                item.addEventListener("click", () => {
-
-                    openConversation(conversation.id);
-
-                });
-
-                historyList.appendChild(item);
-
-            });
-
-        }
-
-
-        // Open existing conversation
-
-        async function openConversation(id) {
-
-            if (isSending) {
-                return;
-            }
-
-            try {
-
-                const { data, error } = await supabase
-                    .from("Messages")
-                    .select("*")
-                    .eq("conversation_id", id)
-                    .order("created_at", { ascending: true });
-
-                if (error) {
-
-                    throw error;
-
-                }
-
-                currentConversationId = id;
-
-                currentConversation = data || [];
-
-                messages.innerHTML = "";
-
-                welcome.style.display = "none";
-
-                if (currentConversation.length === 0) {
-
-                    welcome.style.display = "block";
-
-                }
-
-                currentConversation.forEach(message => {
-
-                    addMessage(
-                        message.content,
-                        message.sender_type
-                    );
-
-                });
-
-                updateHistory();
-
-                setStatus("Conversation loaded successfully.");
-
-            } catch (error) {
-
-                console.error("Opening conversation error:", error);
-
-                setStatus(
-                    "Unable to open conversation: " + error.message,
-                    true
-                );
-
-            }
-
-        }
-
-
-        // Start new conversation
-
-        function startNewChat() {
-
-            if (isSending) {
-                return;
-            }
-
-            currentConversationId = null;
-
-            currentConversation = [];
-
-            messages.innerHTML = "";
-
-            welcome.style.display = "block";
-
-            updateHistory();
-
-            setStatus("Ready to start a new conversation.");
-
-            userInput.focus();
-
-        }
-
-
-        // Logout
-
-        async function logout() {
-
-            const { error } = await supabase.auth.signOut();
-
-            if (error) {
-
-                console.error("Logout error:", error);
-
-                setStatus(
-                    "Unable to log out: " + error.message,
-                    true
-                );
-
-                return;
-            }
-
+        return result;
+      }
+
+      // Initialize chat
+
+      async function initializeChat() {
+        try {
+          const {
+            data: { user },
+            error,
+          } = await supabase.auth.getUser();
+
+          if (error || !user) {
             window.location.href = "login.html";
 
+            return;
+          }
+
+          currentUser = user;
+
+          userProfile.textContent = user.email
+            ? user.email.charAt(0).toUpperCase()
+            : "";
+
+          await loadConversations();
+
+          setStatus("Connected to SupportAI backend.");
+        } catch (error) {
+          console.error("Initialization error:", error);
+
+          setStatus(error.message, true);
+        }
+      }
+
+      // Load conversations through Flask
+
+      async function loadConversations() {
+        const result = await backendRequest("/api/conversations");
+
+        conversations = result.conversations || [];
+
+        updateHistory();
+      }
+
+      // Display messages
+
+      function addMessage(content, sender) {
+        welcome.style.display = "none";
+
+        const message = document.createElement("div");
+
+        message.className =
+          "message " + (sender === "user" ? "user" : "assistant");
+
+        const avatar = document.createElement("div");
+
+        avatar.className = "avatar";
+
+        avatar.textContent = sender === "user" ? "👤" : "🤖";
+
+        const messageContent = document.createElement("div");
+
+        messageContent.className = "message-content";
+
+        messageContent.textContent = content;
+
+        message.appendChild(avatar);
+
+        message.appendChild(messageContent);
+
+        messages.appendChild(message);
+
+        chatArea.scrollTop = chatArea.scrollHeight;
+      }
+
+      // Send message to Flask and Qwen3
+
+      async function sendMessage(event) {
+        event.preventDefault();
+
+        if (isSending || !currentUser) {
+          return;
         }
 
+        const text = userInput.value.trim();
 
-        // Event listeners
+        if (!text) {
+          return;
+        }
 
-        chatForm.addEventListener(
-            "submit",
-            sendMessage
-        );
+        isSending = true;
 
-        document.getElementById("newChat").addEventListener(
-            "click",
-            startNewChat
-        );
+        sendBtn.disabled = true;
 
-        document.getElementById("logoutBtn").addEventListener(
-            "click",
-            async (event) => {
+        userInput.disabled = true;
 
-                event.preventDefault();
+        try {
+          setStatus("Qwen3 is generating a response...");
 
-                await logout();
+          const result = await backendRequest("/api/chat", {
+            method: "POST",
 
-            }
-        );
+            body: JSON.stringify({
+              message: text,
 
+              conversation_id: currentConversationId,
+            }),
+          });
 
-        // Initialize application
+          currentConversationId = result.conversation_id;
 
-        initializeChat();
+          userInput.value = "";
 
+          // Display user message
+
+          addMessage(result.user_message, "user");
+
+          // Display AI response
+
+          addMessage(result.ai_response, "assistant");
+
+          await loadConversations();
+
+          setStatus("Response generated and conversation saved.");
+        } catch (error) {
+          console.error("Chat error:", error);
+
+          setStatus(error.message, true);
+        } finally {
+          isSending = false;
+
+          sendBtn.disabled = false;
+
+          userInput.disabled = false;
+
+          userInput.focus();
+        }
+      }
+
+      // Update conversation history
+
+      function updateHistory() {
+        historyList.innerHTML = "";
+
+        if (conversations.length === 0) {
+          const emptyMessage = document.createElement("p");
+
+          emptyMessage.className = "empty-history";
+
+          emptyMessage.textContent = "No conversations yet.";
+
+          historyList.appendChild(emptyMessage);
+
+          return;
+        }
+
+        conversations.forEach((conversation) => {
+          const item = document.createElement("div");
+
+          item.className = "history-item";
+
+          item.textContent = conversation.title || "New Conversation";
+
+          if (String(conversation.id) === String(currentConversationId)) {
+            item.classList.add("active");
+          }
+
+          item.addEventListener("click", () => {
+            openConversation(conversation.id);
+          });
+
+          historyList.appendChild(item);
+        });
+      }
+
+      // Open existing conversation
+
+      async function openConversation(id) {
+        if (isSending) {
+          return;
+        }
+
+        try {
+          setStatus("Loading conversation...");
+
+          const result = await backendRequest(
+            `/api/conversations/${id}/messages`,
+          );
+
+          currentConversationId = id;
+
+          currentConversation = result.messages || [];
+
+          messages.innerHTML = "";
+
+          welcome.style.display =
+            currentConversation.length === 0 ? "block" : "none";
+
+          currentConversation.forEach((message) => {
+            addMessage(message.content, message.sender_type);
+          });
+
+          updateHistory();
+
+          setStatus("Conversation loaded successfully.");
+        } catch (error) {
+          console.error("Opening conversation error:", error);
+
+          setStatus(error.message, true);
+        }
+      }
+
+      // Start new conversation
+
+      function startNewChat() {
+        if (isSending) {
+          return;
+        }
+
+        currentConversationId = null;
+
+        currentConversation = [];
+
+        messages.innerHTML = "";
+
+        welcome.style.display = "block";
+
+        updateHistory();
+
+        setStatus("Ready to start a new conversation.");
+
+        userInput.focus();
+      }
+
+      // Logout
+
+      async function logout() {
+        const { error } = await supabase.auth.signOut();
+
+        if (error) {
+          console.error("Logout error:", error);
+
+          setStatus(error.message, true);
+
+          return;
+        }
+
+        window.location.href = "login.html";
+      }
+
+      // Event listeners
+
+      chatForm.addEventListener("submit", sendMessage);
+
+      document
+        .getElementById("newChat")
+        .addEventListener("click", startNewChat);
+
+      document
+        .getElementById("logoutBtn")
+        .addEventListener("click", async (event) => {
+          event.preventDefault();
+
+          await logout();
+        });
+
+      // Initialize application
+
+      initializeChat();
     </script>
-
-</body>
+  </body>
 </html>
