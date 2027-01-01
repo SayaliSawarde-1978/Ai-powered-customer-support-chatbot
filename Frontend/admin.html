@@ -4,7 +4,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Admin Dashboard | SupportAI</title>
 
     <style>
@@ -21,8 +20,6 @@
             background: #f8fafc;
             color: #1e293b;
         }
-
-        /* Sidebar */
 
         .sidebar {
             width: 250px;
@@ -72,8 +69,6 @@
             margin-top: auto;
         }
 
-        /* Main */
-
         .main {
             flex: 1;
             min-width: 0;
@@ -110,8 +105,6 @@
             font-weight: bold;
         }
 
-        /* Content */
-
         .content {
             padding: 30px;
         }
@@ -128,8 +121,6 @@
         .welcome p {
             color: #64748b;
         }
-
-        /* Statistics */
 
         .stats {
             display: grid;
@@ -160,15 +151,6 @@
             font-size: 14px;
         }
 
-        /* Dashboard Sections */
-
-        .dashboard-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 22px;
-            margin-bottom: 25px;
-        }
-
         .panel,
         .table-panel {
             background: white;
@@ -184,17 +166,6 @@
             font-size: 18px;
         }
 
-        /* Empty State */
-
-        .empty-state {
-            text-align: center;
-            padding: 30px 10px;
-            color: #94a3b8;
-            font-size: 14px;
-        }
-
-        /* Tables */
-
         .table-panel {
             overflow-x: auto;
             margin-bottom: 25px;
@@ -203,11 +174,10 @@
         table {
             width: 100%;
             border-collapse: collapse;
-            min-width: 500px;
+            min-width: 600px;
         }
 
-        th,
-        td {
+        th, td {
             padding: 15px;
             text-align: left;
             border-bottom: 1px solid #e2e8f0;
@@ -219,8 +189,6 @@
             background: #f8fafc;
         }
 
-        /* FAQ Form */
-
         .faq-form {
             display: grid;
             gap: 15px;
@@ -229,7 +197,8 @@
 
         .faq-form input,
         .faq-form textarea,
-        .faq-form select {
+        .faq-form select,
+        .search-input {
             width: 100%;
             padding: 12px;
             border: 1px solid #cbd5e1;
@@ -249,17 +218,25 @@
             resize: vertical;
         }
 
+        button {
+            cursor: pointer;
+        }
+
         .primary-btn {
             padding: 12px 20px;
             background: #2563eb;
             color: white;
             border: none;
             border-radius: 7px;
-            cursor: pointer;
         }
 
         .primary-btn:hover {
             background: #1d4ed8;
+        }
+
+        .primary-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
         }
 
         .delete-btn {
@@ -268,7 +245,6 @@
             border: none;
             padding: 8px 12px;
             border-radius: 6px;
-            cursor: pointer;
         }
 
         .action-btn {
@@ -277,7 +253,6 @@
             border: none;
             padding: 8px 12px;
             border-radius: 6px;
-            cursor: pointer;
             margin-right: 5px;
         }
 
@@ -301,7 +276,27 @@
             color: #b91c1c;
         }
 
-        /* Sections */
+        .status {
+            padding: 5px 9px;
+            border-radius: 5px;
+            font-size: 12px;
+        }
+
+        .published {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .unpublished {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px 10px;
+            color: #94a3b8;
+        }
 
         .page-section {
             display: none;
@@ -321,10 +316,6 @@
         @media(max-width: 1000px) {
             .stats {
                 grid-template-columns: repeat(2, 1fr);
-            }
-
-            .dashboard-grid {
-                grid-template-columns: 1fr;
             }
         }
 
@@ -350,20 +341,12 @@
                 padding: 14px 5px;
             }
 
-            .nav-link::first-letter {
-                font-size: 18px;
-            }
-
             .content {
                 padding: 15px;
             }
 
             .topbar {
                 padding: 15px;
-            }
-
-            .admin-profile span {
-                display: none;
             }
 
             .stats {
@@ -377,14 +360,15 @@
             .stat-card h2 {
                 font-size: 22px;
             }
+
+            .admin-profile span {
+                display: none;
+            }
         }
     </style>
-
 </head>
 
 <body>
-
-    <!-- Sidebar -->
 
     <aside class="sidebar">
 
@@ -411,17 +395,11 @@
         <h4>OTHER</h4>
 
         <div class="sidebar-bottom">
-
             <a href="index.html" class="nav-link">⌂ Home</a>
-
             <a href="login.html" class="nav-link">↪ Logout</a>
-
         </div>
 
     </aside>
-
-
-    <!-- Main Content -->
 
     <main class="main">
 
@@ -430,17 +408,11 @@
             <h2 id="pageTitle">Dashboard</h2>
 
             <div class="admin-profile">
-
                 <span>Administrator</span>
-
-                <div class="admin-avatar" aria-label="Administrator profile">
-                    A
-                </div>
-
+                <div class="admin-avatar">A</div>
             </div>
 
         </header>
-
 
         <div class="content">
 
@@ -449,17 +421,9 @@
             <section class="page-section active" id="dashboard">
 
                 <div class="welcome">
-
                     <h1>Welcome, Admin!</h1>
-
-                    <p>
-                        Here's an overview of your SupportAI platform.
-                    </p>
-
+                    <p>Here's an overview of your SupportAI platform.</p>
                 </div>
-
-
-                <!-- Statistics -->
 
                 <div class="stats">
 
@@ -489,88 +453,27 @@
 
                 </div>
 
-
-                <!-- Dashboard Panels -->
-
-                <div class="dashboard-grid">
-
-                    <div class="panel">
-
-                        <h3>Weekly Conversations</h3>
-
-                        <div class="empty-state">
-                            Conversation analytics will appear here
-                            after backend integration.
-                        </div>
-
+                <div class="panel">
+                    <h3>Recent Activity</h3>
+                    <div class="empty-state">
+                        Dashboard analytics will appear here
+                        after backend integration.
                     </div>
-
-
-                    <div class="panel">
-
-                        <h3>Recent Activity</h3>
-
-                        <div class="empty-state">
-                            No recent activity available.
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-                <!-- Recent Conversations -->
-
-                <div class="table-panel">
-
-                    <h3>Recent Conversations</h3>
-
-                    <table>
-
-                        <thead>
-                            <tr>
-                                <th>Conversation ID</th>
-                                <th>User</th>
-                                <th>Topic</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-
-                        <tbody id="recentConversationsTable">
-
-                            <tr>
-                                <td colspan="4" class="empty-state">
-                                    No conversations available.
-                                </td>
-                            </tr>
-
-                        </tbody>
-
-                    </table>
-
                 </div>
 
             </section>
-
 
             <!-- Users -->
 
             <section class="page-section" id="users">
 
                 <div class="welcome">
-
                     <h1>User Management</h1>
-
-                    <p>
-                        View registered users on your platform.
-                    </p>
-
+                    <p>View registered users on your platform.</p>
                 </div>
 
                 <div class="table-panel">
-
                     <table>
-
                         <thead>
                             <tr>
                                 <th>User ID</th>
@@ -581,46 +484,34 @@
                         </thead>
 
                         <tbody id="usersTable">
-
                             <tr>
                                 <td colspan="4" class="empty-state">
                                     No users available.
                                 </td>
                             </tr>
-
                         </tbody>
-
                     </table>
-
                 </div>
 
             </section>
-
 
             <!-- FAQ Management -->
 
             <section class="page-section" id="faqs">
 
                 <div class="welcome">
-
                     <h1>FAQ Management</h1>
-
-                    <p>
-                        Add, edit and manage frequently asked questions.
-                    </p>
-
+                    <p>Add, edit and manage frequently asked questions.</p>
                 </div>
-
 
                 <div class="panel">
 
                     <h3 id="faqFormTitle">Add New FAQ</h3>
 
-                    <div
-                        id="faqMessage"
-                        class="form-message"
-                        role="status"
-                        aria-live="polite">
+                    <div id="faqMessage"
+                         class="form-message"
+                         role="status"
+                         aria-live="polite">
                     </div>
 
                     <form class="faq-form" id="faqForm">
@@ -628,64 +519,64 @@
                         <input
                             type="text"
                             id="faqQuestion"
-                            name="question"
                             placeholder="Enter question"
                             required
                         >
 
                         <textarea
                             id="faqAnswer"
-                            name="answer"
                             placeholder="Enter answer"
                             required
                         ></textarea>
 
-                        <select
-                            id="faqCategory"
-                            name="category"
-                            required>
+                        <select id="faqCategory" required>
 
                             <option value="">Select Category</option>
-
                             <option value="Account">Account</option>
-
                             <option value="AI Chatbot">AI Chatbot</option>
-
                             <option value="Technical Support">
                                 Technical Support
                             </option>
-
                             <option value="Privacy">Privacy</option>
 
                         </select>
 
-                        <div>
+                        <select id="faqPublished">
+                            <option value="true">Published</option>
+                            <option value="false">Unpublished</option>
+                        </select>
 
-                            <button
-                                type="submit"
-                                class="primary-btn"
-                                id="faqSubmitBtn">
+                        <div>
+                            <button type="submit"
+                                    class="primary-btn"
+                                    id="faqSubmitBtn">
                                 Add FAQ
                             </button>
 
-                            <button
-                                type="button"
-                                class="action-btn"
-                                id="cancelEdit"
-                                hidden>
+                            <button type="button"
+                                    class="action-btn"
+                                    id="cancelEdit"
+                                    hidden>
                                 Cancel Edit
                             </button>
-
                         </div>
 
                     </form>
 
                 </div>
 
-
                 <div class="table-panel">
 
                     <h3>Existing FAQs</h3>
+
+                    <input
+                        type="search"
+                        id="faqSearch"
+                        class="search-input"
+                        placeholder="Search FAQs..."
+                    >
+
+                    <br><br>
 
                     <table>
 
@@ -693,18 +584,17 @@
                             <tr>
                                 <th>Question</th>
                                 <th>Category</th>
+                                <th>Status</th>
                                 <th>Action</th>
                             </tr>
                         </thead>
 
                         <tbody id="faqTable">
-
                             <tr>
-                                <td colspan="3" class="empty-state">
-                                    No FAQs available.
+                                <td colspan="4" class="empty-state">
+                                    Loading FAQs...
                                 </td>
                             </tr>
-
                         </tbody>
 
                     </table>
@@ -713,25 +603,17 @@
 
             </section>
 
-
             <!-- Conversations -->
 
             <section class="page-section" id="conversations">
 
                 <div class="welcome">
-
                     <h1>Conversation Management</h1>
-
-                    <p>
-                        Monitor customer conversations.
-                    </p>
-
+                    <p>Monitor customer conversations.</p>
                 </div>
 
                 <div class="table-panel">
-
                     <table>
-
                         <thead>
                             <tr>
                                 <th>Conversation ID</th>
@@ -743,42 +625,36 @@
                         </thead>
 
                         <tbody id="conversationsTable">
-
                             <tr>
                                 <td colspan="5" class="empty-state">
                                     No conversations available.
                                 </td>
                             </tr>
-
                         </tbody>
-
                     </table>
-
                 </div>
 
             </section>
 
         </div>
 
-
         <footer>
-            © <span id="currentYear"></span> SupportAI. All Rights Reserved.
+            © <span id="currentYear"></span>
+            SupportAI. All Rights Reserved.
         </footer>
 
     </main>
 
+    <script type="module">
 
-    <script>
+        import { supabase } from "../supabase/supabase.js";
 
-        // Empty data collections.
-        // Backend data will be loaded here later.
-
-        let users = [];
-        let conversations = [];
         let faqs = [];
-
         let editingFAQId = null;
 
+        const faqForm = document.getElementById("faqForm");
+        const faqMessage = document.getElementById("faqMessage");
+        const faqTable = document.getElementById("faqTable");
 
         // Navigation
 
@@ -788,120 +664,177 @@
 
         const sections = document.querySelectorAll(".page-section");
 
-        const pageTitle = document.getElementById("pageTitle");
-
-
         navLinks.forEach(link => {
 
             link.addEventListener("click", function() {
 
-                navLinks.forEach(item => {
-                    item.classList.remove("active");
-                });
+                navLinks.forEach(item =>
+                    item.classList.remove("active")
+                );
 
                 this.classList.add("active");
 
-                sections.forEach(section => {
-                    section.classList.remove("active");
-                });
+                sections.forEach(section =>
+                    section.classList.remove("active")
+                );
 
                 const page = this.dataset.page;
 
                 document.getElementById(page).classList.add("active");
 
-                pageTitle.textContent = this.textContent.trim();
+                document.getElementById("pageTitle").textContent =
+                    this.textContent.trim();
 
             });
 
         });
 
+        // Show messages
 
-        // Dashboard statistics
+        function showFAQMessage(message, type) {
 
-        function updateStatistics() {
-
-            document.getElementById("totalUsers").textContent =
-                users.length;
-
-            document.getElementById("totalConversations").textContent =
-                conversations.length;
-
-            document.getElementById("totalMessages").textContent =
-                conversations.reduce((total, conversation) => {
-                    return total + (conversation.messages?.length || 0);
-                }, 0);
-
-            document.getElementById("totalFAQs").textContent =
-                faqs.length;
+            faqMessage.textContent = message;
+            faqMessage.className = "form-message " + type;
 
         }
 
+        // Load FAQs from Supabase
 
-        // Render FAQ table
+        async function loadFAQs() {
 
-        function displayFAQs() {
+            faqTable.innerHTML = `
+                <tr>
+                    <td colspan="4" class="empty-state">
+                        Loading FAQs...
+                    </td>
+                </tr>
+            `;
 
-            const faqTable = document.getElementById("faqTable");
+            const { data, error } = await supabase
+                .from("faqs")
+                .select("*")
+                .order("created_at", { ascending: false });
 
-            faqTable.innerHTML = "";
+            if (error) {
 
-            if (faqs.length === 0) {
+                console.error("FAQ loading error:", error);
 
-                const row = document.createElement("tr");
+                faqTable.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="empty-state">
+                            Unable to load FAQs.
+                        </td>
+                    </tr>
+                `;
 
-                const cell = document.createElement("td");
-
-                cell.colSpan = 3;
-
-                cell.className = "empty-state";
-
-                cell.textContent = "No FAQs available.";
-
-                row.appendChild(cell);
-
-                faqTable.appendChild(row);
+                showFAQMessage(error.message, "error");
 
                 return;
 
             }
 
-            faqs.forEach(faq => {
+            faqs = data || [];
+
+            displayFAQs();
+            updateStatistics();
+
+        }
+
+        // Display FAQs
+
+        function displayFAQs() {
+
+            const search = document.getElementById("faqSearch")
+                .value.trim().toLowerCase();
+
+            faqTable.innerHTML = "";
+
+            const filteredFAQs = faqs.filter(faq =>
+                faq.question.toLowerCase().includes(search) ||
+                faq.category.toLowerCase().includes(search)
+            );
+
+            if (filteredFAQs.length === 0) {
+
+                faqTable.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="empty-state">
+                            No FAQs available.
+                        </td>
+                    </tr>
+                `;
+
+                return;
+
+            }
+
+            filteredFAQs.forEach(faq => {
 
                 const row = document.createElement("tr");
 
                 const questionCell = document.createElement("td");
-
                 questionCell.textContent = faq.question;
 
                 const categoryCell = document.createElement("td");
-
                 categoryCell.textContent = faq.category;
+
+                const statusCell = document.createElement("td");
+
+                const status = document.createElement("span");
+
+                status.className = faq.is_published
+                    ? "status published"
+                    : "status unpublished";
+
+                status.textContent = faq.is_published
+                    ? "Published"
+                    : "Unpublished";
+
+                statusCell.appendChild(status);
 
                 const actionCell = document.createElement("td");
 
                 const editButton = document.createElement("button");
 
                 editButton.className = "action-btn";
-
                 editButton.textContent = "Edit";
 
-                editButton.addEventListener("click", () => {
-                    editFAQ(faq.id);
-                });
+                editButton.addEventListener("click", () =>
+                    editFAQ(faq.id)
+                );
+
+                const toggleButton = document.createElement("button");
+
+                toggleButton.className = "action-btn";
+                toggleButton.textContent = faq.is_published
+                    ? "Unpublish"
+                    : "Publish";
+
+                toggleButton.addEventListener("click", () =>
+                    toggleFAQ(faq)
+                );
 
                 const deleteButton = document.createElement("button");
 
                 deleteButton.className = "delete-btn";
-
                 deleteButton.textContent = "Delete";
 
-                deleteButton.addEventListener("click", () => {
-                    deleteFAQ(faq.id);
-                });
+                deleteButton.addEventListener("click", () =>
+                    deleteFAQ(faq.id)
+                );
 
-                actionCell.append(editButton, deleteButton);
+                actionCell.append(
+                    editButton,
+                    toggleButton,
+                    deleteButton
+                );
 
-                row.append(questionCell, categoryCell, actionCell);
+                row.append(
+                    questionCell,
+                    categoryCell,
+                    statusCell,
+                    actionCell
+                );
 
                 faqTable.appendChild(row);
 
@@ -909,15 +842,9 @@
 
         }
 
-
         // Add or update FAQ
 
-        const faqForm = document.getElementById("faqForm");
-
-        const faqMessage = document.getElementById("faqMessage");
-
-
-        faqForm.addEventListener("submit", function(event) {
+        faqForm.addEventListener("submit", async function(event) {
 
             event.preventDefault();
 
@@ -930,55 +857,86 @@
             const category = document.getElementById("faqCategory")
                 .value;
 
+            const isPublished =
+                document.getElementById("faqPublished").value === "true";
+
             if (!question || !answer || !category) {
 
-                showFAQMessage("Please fill in all fields.", "error");
+                showFAQMessage(
+                    "Please fill in all fields.",
+                    "error"
+                );
 
                 return;
 
             }
 
-            if (editingFAQId !== null) {
+            const submitButton =
+                document.getElementById("faqSubmitBtn");
 
-                const faq = faqs.find(item => item.id === editingFAQId);
+            submitButton.disabled = true;
 
-                if (!faq) {
-                    return;
+            try {
+
+                let result;
+
+                if (editingFAQId !== null) {
+
+                    result = await supabase
+                        .from("faqs")
+                        .update({
+                            question: question,
+                            answer: answer,
+                            category: category,
+                            is_published: isPublished,
+                            updated_at: new Date().toISOString()
+                        })
+                        .eq("id", editingFAQId);
+
+                } else {
+
+                    result = await supabase
+                        .from("faqs")
+                        .insert({
+                            question: question,
+                            answer: answer,
+                            category: category,
+                            is_published: isPublished
+                        });
+
                 }
 
-                faq.question = question;
-                faq.answer = answer;
-                faq.category = category;
+                if (result.error) {
+                    throw result.error;
+                }
 
                 showFAQMessage(
-                    "FAQ updated in the current page session.",
+                    editingFAQId !== null
+                        ? "FAQ updated successfully."
+                        : "FAQ added successfully.",
                     "success"
                 );
 
-            } else {
+                resetFAQForm();
 
-                faqs.push({
-                    id: crypto.randomUUID(),
-                    question: question,
-                    answer: answer,
-                    category: category
-                });
+                await loadFAQs();
+
+            } catch (error) {
+
+                console.error("FAQ save error:", error);
 
                 showFAQMessage(
-                    "FAQ added to the current page session.",
-                    "success"
+                    error.message || "Unable to save FAQ.",
+                    "error"
                 );
+
+            } finally {
+
+                submitButton.disabled = false;
 
             }
 
-            resetFAQForm();
-
-            displayFAQs();
-
-            updateStatistics();
-
         });
-
 
         // Edit FAQ
 
@@ -986,9 +944,7 @@
 
             const faq = faqs.find(item => item.id === id);
 
-            if (!faq) {
-                return;
-            }
+            if (!faq) return;
 
             editingFAQId = id;
 
@@ -1000,6 +956,9 @@
 
             document.getElementById("faqCategory").value =
                 faq.category;
+
+            document.getElementById("faqPublished").value =
+                String(faq.is_published);
 
             document.getElementById("faqFormTitle").textContent =
                 "Edit FAQ";
@@ -1016,38 +975,86 @@
 
         }
 
-
         // Delete FAQ
 
-        function deleteFAQ(id) {
+        async function deleteFAQ(id) {
 
             const confirmed = confirm(
                 "Are you sure you want to delete this FAQ?"
             );
 
-            if (!confirmed) {
-                return;
+            if (!confirmed) return;
+
+            try {
+
+                const { error } = await supabase
+                    .from("faqs")
+                    .delete()
+                    .eq("id", id);
+
+                if (error) throw error;
+
+                if (editingFAQId === id) {
+                    resetFAQForm();
+                }
+
+                showFAQMessage(
+                    "FAQ deleted successfully.",
+                    "success"
+                );
+
+                await loadFAQs();
+
+            } catch (error) {
+
+                console.error("FAQ delete error:", error);
+
+                showFAQMessage(
+                    error.message || "Unable to delete FAQ.",
+                    "error"
+                );
+
             }
-
-            faqs = faqs.filter(faq => faq.id !== id);
-
-            if (editingFAQId === id) {
-                resetFAQForm();
-            }
-
-            displayFAQs();
-
-            updateStatistics();
-
-            showFAQMessage(
-                "FAQ deleted from the current page session.",
-                "success"
-            );
 
         }
 
+        // Publish / Unpublish FAQ
 
-        // Reset FAQ form
+        async function toggleFAQ(faq) {
+
+            try {
+
+                const { error } = await supabase
+                    .from("faqs")
+                    .update({
+                        is_published: !faq.is_published,
+                        updated_at: new Date().toISOString()
+                    })
+                    .eq("id", faq.id);
+
+                if (error) throw error;
+
+                showFAQMessage(
+                    "FAQ publication status updated.",
+                    "success"
+                );
+
+                await loadFAQs();
+
+            } catch (error) {
+
+                console.error("FAQ status error:", error);
+
+                showFAQMessage(
+                    error.message || "Unable to update status.",
+                    "error"
+                );
+
+            }
+
+        }
+
+        // Reset form
 
         function resetFAQForm() {
 
@@ -1065,183 +1072,33 @@
 
         }
 
+        document.getElementById("cancelEdit")
+            .addEventListener("click", resetFAQForm);
 
-        document.getElementById("cancelEdit").addEventListener(
-            "click",
-            resetFAQForm
-        );
+        // Search FAQs
 
+        document.getElementById("faqSearch")
+            .addEventListener("input", displayFAQs);
 
-        // FAQ messages
+        // Update statistics
 
-        function showFAQMessage(text, type) {
+        function updateStatistics() {
 
-            faqMessage.textContent = text;
-
-            faqMessage.className = "form-message " + type;
-
-        }
-
-
-        // Render users
-
-        function displayUsers() {
-
-            const table = document.getElementById("usersTable");
-
-            table.innerHTML = "";
-
-            if (users.length === 0) {
-
-                table.innerHTML =
-                    '<tr><td colspan="4" class="empty-state">No users available.</td></tr>';
-
-                return;
-
-            }
-
-            users.forEach(user => {
-
-                const row = document.createElement("tr");
-
-                [
-                    user.id,
-                    user.name,
-                    user.email,
-                    user.role
-                ].forEach(value => {
-
-                    const cell = document.createElement("td");
-
-                    cell.textContent = value ?? "";
-
-                    row.appendChild(cell);
-
-                });
-
-                table.appendChild(row);
-
-            });
+            document.getElementById("totalFAQs").textContent =
+                faqs.length;
 
         }
 
-
-        // Render conversations
-
-        function displayConversations() {
-
-            const table = document.getElementById("conversationsTable");
-
-            const recentTable = document.getElementById(
-                "recentConversationsTable"
-            );
-
-            table.innerHTML = "";
-
-            recentTable.innerHTML = "";
-
-            if (conversations.length === 0) {
-
-                table.innerHTML =
-                    '<tr><td colspan="5" class="empty-state">No conversations available.</td></tr>';
-
-                recentTable.innerHTML =
-                    '<tr><td colspan="4" class="empty-state">No conversations available.</td></tr>';
-
-                return;
-
-            }
-
-            conversations.forEach(conversation => {
-
-                const row = document.createElement("tr");
-
-                const values = [
-                    conversation.id,
-                    conversation.user,
-                    conversation.topic,
-                    conversation.date,
-                    conversation.status
-                ];
-
-                values.forEach(value => {
-
-                    const cell = document.createElement("td");
-
-                    cell.textContent = value ?? "";
-
-                    row.appendChild(cell);
-
-                });
-
-                table.appendChild(row);
-
-                const recentRow = document.createElement("tr");
-
-                values.slice(0, 3).concat(
-                    values[4]
-                ).forEach(value => {
-
-                    const cell = document.createElement("td");
-
-                    cell.textContent = value ?? "";
-
-                    recentRow.appendChild(cell);
-
-                });
-
-                recentTable.appendChild(recentRow);
-
-            });
-
-        }
-
-
-        // Initial rendering
-
-        function initializeDashboard() {
-
-            displayFAQs();
-
-            displayUsers();
-
-            displayConversations();
-
-            updateStatistics();
-
-        }
-
-
-        // Dynamic footer year
+        // Footer year
 
         document.getElementById("currentYear").textContent =
             new Date().getFullYear();
 
+        // Initial loading
 
-        initializeDashboard();
-
-
-        /*
-            BACKEND INTEGRATION PENDING
-
-            Load actual data from the backend:
-
-            1. Users collection
-            2. FAQs collection
-            3. Conversations collection
-            4. Messages collection
-
-            Protect admin routes using server-side authentication
-            and role-based authorization.
-
-            FAQ add, edit and delete operations currently affect
-            only the JavaScript array in this page session.
-
-            Do not put database credentials or API keys here.
-        */
+        loadFAQs();
 
     </script>
 
 </body>
-
 </html>
